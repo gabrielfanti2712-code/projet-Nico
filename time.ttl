@@ -1,0 +1,144 @@
+@prefix : <http://www.itm-factory.org/ontologies/2026/time#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://www.itm-factory.org/ontologies/2026/time> a owl:Ontology ;
+    rdfs:label "Module Temps - Allen Algebra"@fr, "Time Module - Allen's Algebra"@en ;
+    rdfs:comment "Ontologie décrivant les entités temporelles et l'algèbre d'intervalles d'Allen pour le jumeau numérique de l'IT'm Factory."@fr .
+
+#################################################################
+#    Classes
+#################################################################
+
+:TemporalEntity a owl:Class ;
+    rdfs:label "Entité temporelle"@fr, "Temporal Entity"@en ;
+    rdfs:comment "Super-classe regroupant les points et intervalles temporels."@fr .
+
+:TimePoint a owl:Class ;
+    rdfs:subClassOf :TemporalEntity ;
+    owl:disjointWith :TimeInterval ;
+    rdfs:label "Instant temporel"@fr, "Time Point"@en ;
+    rdfs:comment "Un point précis dans le temps (ex: horodatage précis)."@fr .
+
+:TimeInterval a owl:Class ;
+    rdfs:subClassOf :TemporalEntity ;
+    rdfs:label "Intervalle temporel"@fr, "Time Interval"@en ;
+    rdfs:comment "Une période de temps définie par une valeur de début et de fin."@fr .
+
+#################################################################
+#    Data Properties (Horodatage)
+#################################################################
+
+:inXSDDateTimeStamp a owl:DatatypeProperty ;
+    rdfs:domain :TimePoint ;
+    rdfs:range xsd:dateTimeStamp ;
+    rdfs:label "horodatage XSD"@fr, "in XSD date time stamp"@en .
+
+:hasBeginning a owl:ObjectProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimePoint ;
+    rdfs:label "a pour début"@fr, "has beginning"@en .
+
+:hasEnd a owl:ObjectProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimePoint ;
+    rdfs:label "a pour fin"@fr, "has end"@en .
+
+#################################################################
+#    Relations Temporelles d'Allen (Object Properties)
+#################################################################
+
+# 1. Equals (=)
+:equals a owl:ObjectProperty , owl:SymmetricProperty , owl:TransitiveProperty , owl:ReflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :equals ;
+    rdfs:label "est égal à"@fr, "equals"@en .
+
+# 2. Before / After (b / bi)
+:before a owl:ObjectProperty , owl:TransitiveProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :after ;
+    rdfs:label "avant"@fr, "before"@en .
+
+:after a owl:ObjectProperty , owl:TransitiveProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :before ;
+    rdfs:label "après"@fr, "after"@en .
+
+# 3. Meets / Met-by (m / mi)
+:meets a owl:ObjectProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :metBy ;
+    rdfs:label "touche"@fr, "meets"@en .
+
+:metBy a owl:ObjectProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :meets ;
+    rdfs:label "est touché par"@fr, "met by"@en .
+
+# 4. Overlaps / Overlapped-by (o / oi)
+:overlaps a owl:ObjectProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :overlappedBy ;
+    rdfs:label "chevauche"@fr, "overlaps"@en .
+
+:overlappedBy a owl:ObjectProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :overlaps ;
+    rdfs:label "est chevauché par"@fr, "overlapped by"@en .
+
+# 5. Starts / Started-by (s / si)
+:starts a owl:ObjectProperty , owl:TransitiveProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :startedBy ;
+    rdfs:label "démarre"@fr, "starts"@en .
+
+:startedBy a owl:ObjectProperty , owl:TransitiveProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :starts ;
+    rdfs:label "est démarré par"@fr, "started by"@en .
+
+# 6. During / Contains (d / di)
+:during a owl:ObjectProperty , owl:TransitiveProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :contains ;
+    rdfs:label "durant"@fr, "during"@en .
+
+:contains a owl:ObjectProperty , owl:TransitiveProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :during ;
+    rdfs:label "contient"@fr, "contains"@en .
+
+# 7. Finishes / Finished-by (f / fi)
+:finishes a owl:ObjectProperty , owl:TransitiveProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :finishedBy ;
+    rdfs:label "finit"@fr, "finishes"@en .
+
+:finishedBy a owl:ObjectProperty , owl:TransitiveProperty , owl:AsymmetricProperty , owl:IrreflexiveProperty ;
+    rdfs:domain :TimeInterval ;
+    rdfs:range :TimeInterval ;
+    owl:inverseOf :finishes ;
+    rdfs:label "est fini par"@fr, "finished by"@en .
+
+#################################################################
+#    Axiomes complexes de composition (Axioms / Rules)
+#################################################################
+
+# Axiome SWRL ou PropertyChain : Transitivité indirecte (Exemple : if A meets B and B meets C -> A before C)
+:meets owl:propertyChainAxiom ( :meets :meets ) .
+# Si A est contenu dans B qui est avant C, alors A est avant C
+:before owl:propertyChainAxiom ( :during :before ) .
